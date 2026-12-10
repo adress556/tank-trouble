@@ -7,6 +7,10 @@
     down: Object.create(null),
     listeners: [],
 
+    /* 触屏虚拟输入：由 js/touch.js 写入，仅作用于玩家 1（index 0）。
+       键盘与触屏在 get() 中合并，两者可同时生效。 */
+    virtual: { drive: 0, steer: 0, shoot: false },
+
     bindings: [
       {
         up: ['KeyW'], down: ['KeyS'], left: ['KeyA'], right: ['KeyD'],
@@ -49,7 +53,21 @@
       let steer = 0;
       if (this.anyDown(b.left)) steer -= 1;
       if (this.anyDown(b.right)) steer += 1;
-      return { drive: drive, steer: steer, shoot: this.anyDown(b.fire) };
+      let shoot = this.anyDown(b.fire);
+
+      /* 触屏虚拟输入只合并到玩家 1，其余玩家不受影响 */
+      if (index === 0) {
+        const v = this.virtual;
+        drive += v.drive;
+        steer += v.steer;
+        shoot = shoot || v.shoot;
+      }
+
+      /* 键盘与触屏叠加后钳制到 [-1, 1]，保持与原键盘语义一致 */
+      if (drive > 1) drive = 1; else if (drive < -1) drive = -1;
+      if (steer > 1) steer = 1; else if (steer < -1) steer = -1;
+
+      return { drive: drive, steer: steer, shoot: shoot };
     },
 
     on(type, fn) { this.listeners.push([type, fn]); },
@@ -60,7 +78,12 @@
       }
     },
 
-    clear() { this.down = Object.create(null); },
+    clear() {
+      this.down = Object.create(null);
+      /* 同时释放触屏虚拟输入，避免暂停/失焦后"卡键" */
+      const v = this.virtual;
+      v.drive = 0; v.steer = 0; v.shoot = false;
+    },
 
     init() {
       window.addEventListener('keydown', (e) => {

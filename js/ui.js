@@ -83,7 +83,13 @@
       if (!main) return;
       const stage = this.stageEl;
       const board = this.boardEl;
-      const stacked = window.innerWidth < 1020;
+      /* 触屏横屏（如手机 844x390）宽度常小于 1020，但必须保持
+         「战场 + 右侧击杀榜」左右布局，否则战场会被裁切、控件溢出屏幕。
+         由 css/touch.css 的 html.is-touch 决定，此处仅读取该类名。 */
+      const touchLandscape =
+        document.documentElement.classList.contains('is-touch') &&
+        window.innerWidth > window.innerHeight;
+      const stacked = window.innerWidth < 1020 && !touchLandscape;
 
       let w, h;
       if (stacked) {
