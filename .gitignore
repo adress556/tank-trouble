@@ -1,0 +1,19 @@
+# 编辑器与系统文件
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Node（若后续引入构建工具）
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# 临时与截图产物
+*.log
+*.tmp
+_probe.html
+screenshot-*.png
