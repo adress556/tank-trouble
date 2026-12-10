@@ -41,6 +41,39 @@ TT.CFG = {
   MAP_SEEDS: [20260101, 88888888],
 };
 
+/* AI 难度分级：全局作用于所有 BOT，只调整 AI 的行为参数，
+   不触碰地图、碰撞、计分、子弹规则等玩法逻辑。
+   normal 档各项与分级前完全一致，作为基准档。 */
+TT.DIFFICULTY = {
+  easy: {
+    label: '简单',
+    skill: [0.30, 0.45],          // 每辆 BOT 随机水平区间（越低抖动越大、开火窗口越窄）
+    blindRate: 0.12,              // 盲射概率（次/秒）
+    maxLive: 2,                   // 在场子弹上限：达到后不再主动开火
+    blindMaxLive: 1,              // 盲射额外限制：场上已有几发时不再盲射
+    jitterRefresh: [0.45, 1.05],  // 瞄准抖动刷新间隔（秒）
+    lead: 0.9,                    // 预判提前量系数
+  },
+  normal: {
+    label: '普通',
+    skill: [0.54, 0.86],
+    blindRate: 0.35,
+    maxLive: 3,
+    blindMaxLive: 2,
+    jitterRefresh: [0.25, 0.75],
+    lead: 0.9,
+  },
+  hard: {
+    label: '困难',
+    skill: [0.85, 0.95],
+    blindRate: 0.60,
+    maxLive: 4,
+    blindMaxLive: 3,
+    jitterRefresh: [0.15, 0.45],
+    lead: 0.95,
+  },
+};
+
 /* 原版 TT 的扁平配色：车体 / 履带 / 炮塔，全部纯色 + 黑描边 */
 TT.COLORS = [
   { key: 'p1', name: 'P1', main: '#EF3B2D', body: '#C0271F', tread: '#8A1913' },

@@ -529,7 +529,8 @@ body {
 .segmented button.active[data-mode="human"] { background: var(--ink); color: #fff; box-shadow: none; }
 .segmented button.active[data-mode="bot"] { background: #5f5f5f; color: #fff; box-shadow: none; }
 .segmented button.active[data-mode="off"] { background: #b8b8b8; color: #fff; box-shadow: none; }
-#rounds-seg button.active { background: var(--ink); color: #fff; box-shadow: none; }
+#rounds-seg button.active,
+#difficulty-seg button.active { background: var(--ink); color: #fff; box-shadow: none; }
 
 .setting-row {
   display: flex;
@@ -542,6 +543,21 @@ body {
   margin-bottom: 14px;
 }
 .setting-label { font-size: 13px; font-weight: 900; }
+
+/* 「获胜回合」与「AI 难度」并排：新增难度行会让设置面板超出可视区、
+   把「进入战场」按钮挤出面板，故改为横向并排回收一行高度。
+   容器过窄时自动换行回退为上下排列，不会挤压选项。 */
+.setting-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.setting-pair .setting-row {
+  flex: 1 1 210px;
+  min-width: 0;
+  margin-bottom: 0;
+}
 
 .screen-actions {
   display: flex;

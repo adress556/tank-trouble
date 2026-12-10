@@ -41,6 +41,7 @@
     prevScreen: 'menu',
     slots: PRESETS['4'].slice(),
     roundsToWin: 5,
+    difficulty: 'normal',
     bannerTimer: 0,
 
     init(game) {
@@ -66,6 +67,8 @@
       this.bind();
       this.applySlotUI();
       this.updateRoundsSeg();
+      this.restoreDifficulty();
+      this.updateDifficultySeg();
 
       this.showScreen('menu');
       this.updateChrome(false);
@@ -222,6 +225,28 @@
       $$('#rounds-seg button').forEach((b) => {
         b.classList.toggle('active', Number(b.dataset.rounds) === this.roundsToWin);
       });
+    },
+
+    /* ---------------- AI 难度 ---------------- */
+
+    updateDifficultySeg() {
+      $$('#difficulty-seg button').forEach((b) => {
+        b.classList.toggle('active', b.dataset.difficulty === this.difficulty);
+      });
+    },
+
+    /* 读取上次选择的难度；存储不可用或值非法时回退到 normal */
+    restoreDifficulty() {
+      let saved = null;
+      try { saved = localStorage.getItem('tt_difficulty'); } catch (e) { /* ignore */ }
+      this.difficulty = (saved && TT.DIFFICULTY[saved]) ? saved : 'normal';
+    },
+
+    setDifficulty(key) {
+      if (!TT.DIFFICULTY[key]) return;
+      this.difficulty = key;
+      this.updateDifficultySeg();
+      try { localStorage.setItem('tt_difficulty', key); } catch (e) { /* ignore */ }
     },
 
     /* ---------------- 操作说明 ---------------- */
@@ -428,6 +453,12 @@
           return;
         }
 
+        if (btn.dataset.difficulty) {
+          TT.Audio.click();
+          this.setDifficulty(btn.dataset.difficulty);
+          return;
+        }
+
         const action = btn.dataset.action;
         if (!action) return;
 
@@ -444,7 +475,7 @@
             this.slots = PRESETS['arena'].slice();
             this.applySlotUI();
             this.hideOverlay();
-            this.game.startMatch(this.slots.slice(), this.roundsToWin);
+            this.game.startMatch(this.slots.slice(), this.roundsToWin, this.difficulty);
             this.updateChrome(true);
             this.renderKeyHints('match');
             this.updateBoard();
@@ -467,7 +498,7 @@
             if (!this.validate()) return;
             TT.Audio.click();
             this.hideOverlay();
-            this.game.startMatch(this.slots.slice(), this.roundsToWin);
+            this.game.startMatch(this.slots.slice(), this.roundsToWin, this.difficulty);
             this.updateChrome(true);
             this.renderKeyHints('match');
             this.updateBoard();
@@ -497,7 +528,7 @@
           case 'rematch':
             TT.Audio.click();
             this.hideOverlay();
-            this.game.startMatch(this.game.slots.slice(), this.game.roundsToWin);
+            this.game.startMatch(this.game.slots.slice(), this.game.roundsToWin, this.difficulty);
             this.updateChrome(true);
             this.renderKeyHints('match');
             this.updateBoard();

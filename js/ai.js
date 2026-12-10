@@ -6,7 +6,14 @@
   const CFG = TT.CFG;
   const U = TT.util;
 
-  function makeBrain(tank) {
+  /* 取难度配置；未知键一律回退到 normal，保证 AI 永不因配置缺失而失效 */
+  function difficultyOf(game) {
+    const key = game && game.difficulty;
+    return (key && TT.DIFFICULTY[key]) || TT.DIFFICULTY.normal;
+  }
+
+  function makeBrain(tank, game) {
+    const d = difficultyOf(game);
     return {
       jitter: 0,
       jitterTarget: 0,
@@ -15,7 +22,8 @@
       reverse: 0,
       reverseDir: 1,
       shootDelay: 0.45,
-      skill: 0.54 + Math.random() * 0.32,
+      skill: d.skill[0] + Math.random() * (d.skill[1] - d.skill[0]),
+      cfg: d,                 // 本车难度参数，整回合固定，避免对局中途漂移
       path: null,
       pathTimer: 0,
       retargetTimer: 0,
@@ -29,8 +37,9 @@
   }
 
   TT.updateBot = function (tank, game, dt) {
-    if (!tank.ai) tank.ai = makeBrain(tank);
+    if (!tank.ai) tank.ai = makeBrain(tank, game);
     const b = tank.ai;
+    const d = b.cfg || TT.DIFFICULTY.normal;
     const inp = { drive: 0, steer: 0, shoot: false };
 
     /* ---- 选目标：优先最近的敌人 ---- */
@@ -47,18 +56,19 @@
     b.pathTimer -= dt;
     b.shootDelay = Math.max(0, b.shootDelay - dt);
 
-    /* 电脑不会无脑倾泻子弹：同时在场最多 3 发，降低流弹自伤 */
+    /* 电脑不会无脑倾泻子弹：在场子弹达到难度上限后停火，降低流弹自伤 */
     let live = 0;
     for (let i = 0; i < game.bullets.length; i++) {
       const bl = game.bullets[i];
       if (!bl.dead && bl.owner === tank.index) live++;
     }
-    const canShoot = live < 3;
+    const canShoot = live < d.maxLive;
 
-    /* 瞄准抖动，制造"人味" */
+    /* 瞄准抖动，制造"人味"；刷新间隔与幅度均由难度档位决定 */
     b.jitterTimer -= dt;
     if (b.jitterTimer <= 0) {
-      b.jitterTimer = 0.25 + Math.random() * 0.5;
+      b.jitterTimer = d.jitterRefresh[0] +
+        Math.random() * (d.jitterRefresh[1] - d.jitterRefresh[0]);
       b.jitterTarget = (Math.random() - 0.5) * 0.12 * (1.25 - b.skill);
     }
     b.jitter += (b.jitterTarget - b.jitter) * Math.min(1, dt * 8);
@@ -68,8 +78,8 @@
     /* ---- 有视线：瞄准并交火 ---- */
     if (los) {
       const lead = dist / CFG.BULLET.speed;
-      const px = target.x + Math.cos(target.angle) * target.speed * lead * 0.9;
-      const py = target.y + Math.sin(target.angle) * target.speed * lead * 0.9;
+      const px = target.x + Math.cos(target.angle) * target.speed * lead * d.lead;
+      const py = target.y + Math.sin(target.angle) * target.speed * lead * d.lead;
       const aim = Math.atan2(py - tank.y, px - tank.x) + b.jitter;
       const diff = U.angleDiff(tank.angle, aim);
 
@@ -140,7 +150,8 @@
       }
 
       /* 盲射：偶尔朝走廊里打一发，弹来弹去制造压力 */
-      if (canShoot && live < 2 && tank.cooldown <= 0 && Math.random() < dt * 0.35) {
+      if (canShoot && live < d.blindMaxLive && tank.cooldown <= 0 &&
+          Math.random() < dt * d.blindRate) {
         const tip = tank.barrelTip();
         const clear = !game.map.solidAt(
           tip.x + Math.cos(tank.angle) * 12,

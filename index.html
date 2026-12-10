@@ -70,12 +70,23 @@
 
           <div class="slot-list" id="slot-list"></div>
 
-          <div class="setting-row">
-            <span class="setting-label">获胜回合</span>
-            <div class="segmented" id="rounds-seg">
-              <button data-rounds="3">3</button>
-              <button data-rounds="5" class="active">5</button>
-              <button data-rounds="7">7</button>
+          <div class="setting-pair">
+            <div class="setting-row">
+              <span class="setting-label">获胜回合</span>
+              <div class="segmented" id="rounds-seg">
+                <button data-rounds="3">3</button>
+                <button data-rounds="5" class="active">5</button>
+                <button data-rounds="7">7</button>
+              </div>
+            </div>
+
+            <div class="setting-row">
+              <span class="setting-label">AI 难度</span>
+              <div class="segmented" id="difficulty-seg">
+                <button data-difficulty="easy">简单</button>
+                <button data-difficulty="normal" class="active">普通</button>
+                <button data-difficulty="hard">困难</button>
+              </div>
             </div>
           </div>
 

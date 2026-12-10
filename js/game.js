@@ -23,6 +23,7 @@
       this.kills = [0, 0, 0, 0, 0, 0, 0, 0];
       this.round = 0;
       this.roundsToWin = 5;
+      this.difficulty = 'normal';  // 'easy' | 'normal' | 'hard'，全局作用于所有 BOT
       this.map = null;
       this.staticLayer = null;
 
@@ -95,6 +96,7 @@
     startDemo() {
       if (this.mode === 'demo' && this.tanks.length) return;
       this.mode = 'demo';
+      this.difficulty = 'normal';  // 演示模式固定普通档
       this.slots = ['bot', 'bot', 'bot', 'bot', 'off', 'off', 'off', 'off'];
       this.scores = [0, 0, 0, 0, 0, 0, 0, 0];
       this.kills = [0, 0, 0, 0, 0, 0, 0, 0];
@@ -106,9 +108,11 @@
       this.hooks.hud();
     }
 
-    startMatch(slots, roundsToWin) {
+    startMatch(slots, roundsToWin, difficulty) {
       this.mode = 'match';
       this.slots = slots.slice();
+      /* 未知难度键回退到 normal，避免设置被篡改后 AI 失效 */
+      this.difficulty = (difficulty && TT.DIFFICULTY[difficulty]) ? difficulty : 'normal';
       this.scores = [0, 0, 0, 0, 0, 0, 0, 0];
       this.kills = [0, 0, 0, 0, 0, 0, 0, 0];
       this.round = 0;
@@ -120,7 +124,7 @@
     }
 
     restartMatch() {
-      this.startMatch(this.slots, this.roundsToWin);
+      this.startMatch(this.slots, this.roundsToWin, this.difficulty);
       this.hooks.pause(false);
     }
 
