@@ -66,9 +66,9 @@ TT.DIFFICULTY = {
   hard: {
     label: '困难',
     skill: [0.85, 0.95],
-    blindRate: 0.60,
+    blindRate: 0.40,
     maxLive: 4,
-    blindMaxLive: 3,
+    blindMaxLive: 2,
     jitterRefresh: [0.15, 0.45],
     lead: 0.95,
   },
